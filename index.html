@@ -110,7 +110,49 @@
   .btn.ghost{background:transparent;color:var(--ivory);border-color:rgba(241,235,222,0.35);}
   .btn.ghost:hover{border-color:var(--gold);color:var(--gold-2);box-shadow:none;background:transparent;}
   .btn.sm{padding:0.65rem 1.3rem;font-size:0.72rem;}
-  @media (max-width:960px){.nav-links{display:none;}}
+  .nav-burger{
+    display:none;
+    width:44px;height:44px;border-radius:50%;
+    border:1px solid var(--edge-2);background:transparent;cursor:pointer;
+    flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    transition:border-color .3s;
+  }
+  .nav-burger:hover{border-color:var(--gold);}
+  .nav-burger span{
+    display:block;width:18px;height:1.5px;background:var(--ivory);
+    transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .25s;
+  }
+  .nav-burger[aria-expanded="true"] span:nth-child(1){transform:translateY(6.5px) rotate(45deg);}
+  .nav-burger[aria-expanded="true"] span:nth-child(2){opacity:0;}
+  .nav-burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg);}
+  .mobile-menu{
+    position:fixed;inset:0;z-index:80;
+    background:rgba(13,20,22,0.96);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0.4rem;
+    opacity:0;visibility:hidden;
+    transition:opacity .4s ease,visibility 0s linear .4s;
+  }
+  .mobile-menu.open{opacity:1;visibility:visible;transition:opacity .4s ease,visibility 0s linear 0s;}
+  .mobile-menu a{
+    font-family:var(--serif);font-size:clamp(1.7rem,7vw,2.3rem);
+    color:var(--ivory);text-decoration:none;padding:0.55rem 1rem;
+    transition:color .25s;
+  }
+  .mobile-menu a:hover{color:var(--gold-2);}
+  .mobile-menu .mm-phone{
+    font-family:var(--sans);font-size:1rem;color:var(--gold-2);
+    margin-top:1.6rem;letter-spacing:0.04em;
+  }
+  body.menu-open{overflow:hidden;}
+  @media (max-width:960px){
+    .nav-links{display:none;}
+    .nav-burger{display:flex;}
+  }
+  @media (max-width:600px){
+    .nav .btn.sm{display:none;}
+    .logo{font-size:1.1rem;}
+  }
 
   /* ---------- hero ---------- */
   .hero{
@@ -182,11 +224,23 @@
 
   /* ---------- marquee ---------- */
   .ribbon{
+    position:relative;
     background:var(--gold);color:#1E1608;
     overflow:hidden;white-space:nowrap;
     padding:0.85rem 0;
     border-top:1px solid rgba(0,0,0,0.15);
   }
+  .ribbon.paused .ribbon-track{animation-play-state:paused;}
+  .ribbon-pause{
+    position:absolute;right:0.6rem;top:50%;transform:translateY(-50%);
+    width:34px;height:34px;border-radius:50%;
+    border:1px solid rgba(30,22,8,0.4);background:rgba(30,22,8,0.12);
+    color:#1E1608;cursor:pointer;font-size:0.7rem;line-height:1;
+    display:grid;place-items:center;
+    transition:background .25s;
+  }
+  .ribbon-pause:hover{background:rgba(30,22,8,0.22);}
+  .ribbon-pause:focus-visible{outline:2px solid #1E1608;outline-offset:2px;}
   .ribbon-track{
     display:inline-flex;gap:0;
     animation:slide 36s linear infinite;
@@ -283,10 +337,13 @@
   .panel{
     grid-area:1/1;
     display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(2rem,5vw,4rem);align-items:center;
-    opacity:0;transform:translateY(16px);pointer-events:none;
-    transition:opacity .55s cubic-bezier(.2,.7,.2,1),transform .55s cubic-bezier(.2,.7,.2,1);
+    opacity:0;transform:translateY(16px);pointer-events:none;visibility:hidden;
+    transition:opacity .55s cubic-bezier(.2,.7,.2,1),transform .55s cubic-bezier(.2,.7,.2,1),visibility 0s linear .55s;
   }
-  .panel.on{opacity:1;transform:none;pointer-events:auto;}
+  .panel.on{
+    opacity:1;transform:none;pointer-events:auto;visibility:visible;
+    transition:opacity .55s cubic-bezier(.2,.7,.2,1),transform .55s cubic-bezier(.2,.7,.2,1),visibility 0s linear 0s;
+  }
   .panel-img{border-radius:var(--r-xl);overflow:hidden;box-shadow:var(--shadow);aspect-ratio:16/11;}
   .panel-img img{width:100%;height:100%;object-fit:cover;}
   .panel h3{font-size:clamp(1.6rem,2.8vw,2.2rem);margin:0.4rem 0 0.6rem;}
@@ -322,6 +379,7 @@
   .scroller{
     display:flex;gap:1.2rem;
     overflow-x:auto;scroll-snap-type:x mandatory;
+    scroll-padding-inline:clamp(1.25rem,4vw,3.5rem);
     padding:0.4rem clamp(1.25rem,4vw,3.5rem) 1.6rem;
     margin:0;
     scrollbar-width:none;
@@ -384,6 +442,13 @@
     transition:transform .35s,border-color .35s;
   }
   .bar-card:hover{transform:translateY(-4px);border-color:rgba(201,169,106,0.5);}
+  /* reveal transition must survive the component transition shorthands (.amen/.bar-card come later in the cascade) */
+  .amen.reveal,.bar-card.reveal{
+    transition:opacity .8s cubic-bezier(.16,.7,.2,1),transform .8s cubic-bezier(.16,.7,.2,1),border-color .35s ease;
+  }
+  .amen.reveal.done,.bar-card.reveal.done{
+    transition:border-color .3s ease,transform .3s cubic-bezier(.2,.7,.2,1);
+  }
   .bar-card .bi{font-family:var(--serif);font-size:0.85rem;letter-spacing:0.24em;color:var(--gold-2);text-transform:uppercase;}
   .bar-card h3{font-size:1.5rem;margin:0.7rem 0 0.6rem;color:#FBF7EC;}
   .bar-card p{margin:0;font-size:0.92rem;color:rgba(241,235,222,0.7);}
@@ -434,6 +499,8 @@
 </style>
 </head>
 <body>
+<noscript><style>.reveal{opacity:1;transform:none;}</style></noscript>
+
 <nav class="nav" id="nav" aria-label="Основная навигация">
   <div class="nav-inner">
     <a class="logo" href="#top"><span class="mark">✦</span><b>SIMMA&nbsp;<span class="fit">FIT</span></b></a>
@@ -444,9 +511,23 @@
       <a href="#bars">Бары</a>
       <a href="#contact">Контакты</a>
     </div>
-    <a class="btn sm" href="tel:+998994044444">Позвонить</a>
+    <div style="display:flex;align-items:center;gap:0.7rem;">
+      <a class="btn sm" href="tel:+998994044444">Позвонить</a>
+      <button class="nav-burger" id="burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileMenu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
   </div>
 </nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#atmo">Атмосфера</a>
+  <a href="#worlds">Половины</a>
+  <a href="#zones">Зоны</a>
+  <a href="#bars">Бары</a>
+  <a href="#contact">Контакты</a>
+  <a class="mm-phone" href="tel:+998712072999">+998 71 207 29 99</a>
+</div>
 
 <header class="hero" id="top">
   <div class="hero-bg"><img src="assets/img/hero-pool.jpg" alt="Бассейн оздоровительного центра Simma Fit вечером"></div>
@@ -469,11 +550,12 @@
   </div>
 </header>
 
-<div class="ribbon" aria-hidden="true">
-  <div class="ribbon-track">
+<div class="ribbon" id="ribbon">
+  <div class="ribbon-track" aria-hidden="true">
     <span>Хаммам</span><span>Финская сауна</span><span>Бассейн</span><span>Массаж</span><span>Тренажёрный зал</span><span>Барбершоп</span><span>Пул-бар</span><span>Фито-бар</span>
     <span>Хаммам</span><span>Финская сауна</span><span>Бассейн</span><span>Массаж</span><span>Тренажёрный зал</span><span>Барбершоп</span><span>Пул-бар</span><span>Фито-бар</span>
   </div>
+  <button class="ribbon-pause" id="ribbonPause" aria-label="Остановить бегущую ленту" aria-pressed="false">❚❚</button>
 </div>
 
 <section class="atmo" id="atmo">
@@ -520,12 +602,12 @@
       </div>
       <div class="seg reveal" id="seg" role="tablist" aria-label="Выбор половины центра">
         <div class="seg-thumb" id="segThumb"></div>
-        <button class="active" data-p="w" role="tab" aria-selected="true">Женская</button>
-        <button data-p="m" role="tab" aria-selected="false">Мужская</button>
+        <button class="active" id="tab-w" data-p="w" role="tab" aria-selected="true" aria-controls="panel-w">Женская</button>
+        <button id="tab-m" data-p="m" role="tab" aria-selected="false" aria-controls="panel-m" tabindex="-1">Мужская</button>
       </div>
     </div>
     <div class="panels reveal">
-      <div class="panel on" data-p="w">
+      <div class="panel on" data-p="w" role="tabpanel" id="panel-w" aria-labelledby="tab-w">
         <div class="panel-img"><img src="assets/img/women-pool.jpg" alt="Бассейн женской половины"></div>
         <div>
           <div class="ptag">Женская половина</div>
@@ -540,14 +622,14 @@
           </ul>
         </div>
       </div>
-      <div class="panel" data-p="m">
+      <div class="panel" data-p="m" role="tabpanel" id="panel-m" aria-labelledby="tab-m">
         <div class="panel-img"><img src="assets/img/gym-neon.jpg" alt="Тренажёрный зал мужской половины"></div>
         <div>
           <div class="ptag">Мужская половина</div>
           <h3>Сила и характер</h3>
           <ul class="plist">
             <li>Тренажёрный зал</li>
-            <li>Арена для спарринг-боёв</li>
+            <li>Арена для спаррингов</li>
             <li>Большой бассейн</li>
             <li>Хаммам и финская сауна</li>
             <li>Массажные кабинеты</li>
@@ -686,31 +768,92 @@
       el.style.transitionDelay = (i * 90) + 'ms';
     });
   });
+  var finishReveal = function(el){
+    el.style.transitionDelay = '';
+    el.classList.add('done');
+  };
   if(!reduced && 'IntersectionObserver' in window){
     var io = new IntersectionObserver(function(entries){
       entries.forEach(function(e){
-        if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+        if(e.isIntersecting){
+          var el = e.target;
+          el.classList.add('in');
+          io.unobserve(el);
+          var onEnd = function(ev){
+            if(ev.target !== el) return;
+            el.removeEventListener('transitionend', onEnd);
+            finishReveal(el);
+          };
+          el.addEventListener('transitionend', onEnd);
+          setTimeout(function(){ finishReveal(el); }, 2000);
+        }
       });
     }, {threshold:0.12, rootMargin:'0px 0px -6% 0px'});
     reveals.forEach(function(el){ io.observe(el); });
   } else {
-    reveals.forEach(function(el){ el.classList.add('in'); });
+    reveals.forEach(function(el){ el.classList.add('in'); finishReveal(el); });
   }
 
-  // worlds toggle
+  // worlds toggle (tabs with roving tabindex + arrow keys)
   var seg = document.getElementById('seg');
   var thumb = document.getElementById('segThumb');
   var panels = document.querySelectorAll('.panel');
   if(seg){
-    var btns = seg.querySelectorAll('button');
-    btns.forEach(function(btn, i){
-      btn.addEventListener('click', function(){
-        btns.forEach(function(b){ b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
-        btn.classList.add('active'); btn.setAttribute('aria-selected','true');
-        thumb.classList.toggle('p1', i === 1);
-        var t = btn.getAttribute('data-p');
-        panels.forEach(function(p){ p.classList.toggle('on', p.getAttribute('data-p') === t); });
+    var btns = Array.prototype.slice.call(seg.querySelectorAll('button'));
+    var activate = function(i, focus){
+      btns.forEach(function(b, j){
+        var on = j === i;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        b.tabIndex = on ? 0 : -1;
       });
+      thumb.classList.toggle('p1', i === 1);
+      var t = btns[i].getAttribute('data-p');
+      panels.forEach(function(p){ p.classList.toggle('on', p.getAttribute('data-p') === t); });
+      if(focus) btns[i].focus();
+    };
+    btns.forEach(function(btn, i){
+      btn.addEventListener('click', function(){ activate(i, false); });
+    });
+    seg.addEventListener('keydown', function(e){
+      var cur = btns.findIndex(function(b){ return b.classList.contains('active'); });
+      var next = null;
+      if(e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (cur + 1) % btns.length;
+      else if(e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (cur - 1 + btns.length) % btns.length;
+      else if(e.key === 'Home') next = 0;
+      else if(e.key === 'End') next = btns.length - 1;
+      if(next !== null){ e.preventDefault(); activate(next, true); }
+    });
+  }
+
+  // mobile menu
+  var burger = document.getElementById('burger');
+  var menu = document.getElementById('mobileMenu');
+  if(burger && menu){
+    var setMenu = function(open){
+      menu.classList.toggle('open', open);
+      document.body.classList.toggle('menu-open', open);
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+    };
+    burger.addEventListener('click', function(){ setMenu(!menu.classList.contains('open')); });
+    menu.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('click', function(){ setMenu(false); });
+    });
+    window.addEventListener('keydown', function(e){
+      if(e.key === 'Escape' && menu.classList.contains('open')) setMenu(false);
+    });
+  }
+
+  // marquee pause control (WCAG 2.2.2)
+  var ribbon = document.getElementById('ribbon');
+  var ribbonPause = document.getElementById('ribbonPause');
+  if(ribbon && ribbonPause){
+    ribbonPause.addEventListener('click', function(){
+      var paused = ribbon.classList.toggle('paused');
+      ribbonPause.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      ribbonPause.setAttribute('aria-label', paused ? 'Запустить бегущую ленту' : 'Остановить бегущую ленту');
+      ribbonPause.textContent = paused ? '►' : '❚❚';
     });
   }
 
@@ -731,9 +874,27 @@
     if(Math.abs(dx) > 4) moved=true;
     sc.scrollLeft = startL - dx;
   });
-  window.addEventListener('pointerup', function(){
-    isDown=false; sc.classList.remove('drag');
-  });
+  var settleDrag = function(){
+    if(!isDown) return;
+    isDown = false;
+    if(moved){
+      // glide to the nearest snap position before re-enabling mandatory snap
+      var cards = sc.querySelectorAll('.z-card');
+      var padLeft = parseFloat(getComputedStyle(sc).paddingLeft) || 0;
+      var best = 0, bestDist = Infinity;
+      cards.forEach(function(c){
+        var target = c.offsetLeft - padLeft;
+        var dist = Math.abs(target - sc.scrollLeft);
+        if(dist < bestDist){ bestDist = dist; best = target; }
+      });
+      sc.scrollTo({left: best, behavior: reduced ? 'auto' : 'smooth'});
+      setTimeout(function(){ sc.classList.remove('drag'); }, reduced ? 0 : 420);
+    } else {
+      sc.classList.remove('drag');
+    }
+  };
+  window.addEventListener('pointerup', settleDrag);
+  window.addEventListener('pointercancel', settleDrag);
   sc.addEventListener('click', function(e){ if(moved){ e.preventDefault(); } }, true);
 })();
 </script>
